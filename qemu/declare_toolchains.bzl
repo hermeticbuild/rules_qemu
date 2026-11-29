@@ -1,5 +1,7 @@
 """Helpers for declaring QEMU toolchains."""
 
+load("@bazel_skylib//lib:selects.bzl", "selects")
+load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
 load("//qemu:qemu_system_toolchain.bzl", "qemu_system_toolchain")
 load("//qemu:qemu_toolchain.bzl", "qemu_toolchain")
 
@@ -77,6 +79,40 @@ SYSTEM_TARGET_TO_QEMU_SYSTEM = {
     ),
 }
 
+_SYSTEM_TARGET_FLAG = Label("//qemu:system_target")
+_UNSET_SYSTEM_TARGET = "_system_target_unset"
+
+def _system_target_setting(guest):
+    return "_system_target_" + guest.replace("-", "_")
+
+# buildifier: disable=unnamed-macro
+def declare_system_target():
+    """Declares the shared system guest flag and predicates used by toolchains."""
+    string_flag(
+        name = "system_target",
+        build_setting_default = "",
+        values = [""] + sorted(SYSTEM_TARGET_TO_QEMU_SYSTEM),
+        visibility = ["//visibility:public"],
+    )
+    native.config_setting(
+        name = _UNSET_SYSTEM_TARGET,
+        flag_values = {_SYSTEM_TARGET_FLAG: ""},
+    )
+    for guest in SYSTEM_TARGET_TO_QEMU_SYSTEM:
+        selected = _system_target_setting(guest)
+        native.config_setting(
+            name = selected,
+            flag_values = {_SYSTEM_TARGET_FLAG: guest},
+            visibility = ["//visibility:public"],
+        )
+
+        # Tagged toolchains can match an unset flag or their own guest.
+        selects.config_setting_group(
+            name = selected + "_or_unset",
+            match_any = [":" + _UNSET_SYSTEM_TARGET, ":" + selected],
+            visibility = ["//visibility:public"],
+        )
+
 # buildifier: disable=unnamed-macro
 def declare_toolchains(*, exec_platforms, target_platforms):
     """Declares QEMU toolchains for exec and target platform pairs.
@@ -115,20 +151,31 @@ def declare_toolchains(*, exec_platforms, target_platforms):
             )
 
 # buildifier: disable=unnamed-macro
-def declare_system_toolchains(*, exec_platforms, system_toolchains):
+def declare_system_toolchains(*, exec_platforms, system_toolchains = None):
     """Declares QEMU system-mode toolchains for exec and target use.
 
     Args:
         exec_platforms: Iterable of `(os, cpu)` pairs for the execution platform.
         system_toolchains: Iterable of dictionaries with `name`,
             `system_target`, and `target_settings` fields. `machine` and
-            `target_arch` may optionally override rules_qemu metadata.
+            `target_arch` may optionally override rules_qemu metadata. If omitted,
+            registers the defaults for all explicitly requested guests.
     """
+    defaults = system_toolchains == None
+    if defaults:
+        system_toolchains = [
+            {
+                "name": guest.replace("-", "_"),
+                "system_target": guest,
+                "target_settings": [],
+            }
+            for guest in SYSTEM_TARGET_TO_QEMU_SYSTEM
+        ]
 
     for system_toolchain in system_toolchains:
         if system_toolchain["system_target"] not in SYSTEM_TARGET_TO_QEMU_SYSTEM:
             fail("unsupported QEMU system target: {}".format(system_toolchain["system_target"]))
-        if not system_toolchain["target_settings"]:
+        if not defaults and not system_toolchain["target_settings"]:
             fail("QEMU system target {} must declare at least one target_setting".format(system_toolchain["system_target"]))
 
     for exec_platform in exec_platforms:
@@ -140,8 +187,12 @@ def declare_system_toolchains(*, exec_platforms, system_toolchains):
             qemu_system = SYSTEM_TARGET_TO_QEMU_SYSTEM[system_target]
             name = "qemu_system_{}_on_{}_{}".format(system_toolchain["name"], exec_os, exec_cpu)
             repo_system_target = system_target.replace("-", "_")
-            machine = system_toolchain["machine"] or qemu_system.machine
-            target_arch = system_toolchain["target_arch"] or qemu_system.target_arch
+            machine = system_toolchain.get("machine") or qemu_system.machine
+            target_arch = system_toolchain.get("target_arch") or qemu_system.target_arch
+            guest_setting = _system_target_setting(system_target)
+            if not defaults:
+                guest_setting += "_or_unset"
+            target_settings = system_toolchain["target_settings"] + [Label("//qemu:" + guest_setting)]
 
             qemu_system_toolchain(
                 name = name,
@@ -151,6 +202,7 @@ def declare_system_toolchains(*, exec_platforms, system_toolchains):
                 system_data = "@qemu_system_data_prebuilt_linux_{}//:qemu-system-data".format(repo_arch),
                 system_data_anchor = "@qemu_system_data_prebuilt_linux_{}//:qemu-system-data".format(repo_arch),
                 system_target = system_target,
+                tags = ["manual"] if defaults else [],
                 target_arch = target_arch,
             )
 
@@ -160,7 +212,7 @@ def declare_system_toolchains(*, exec_platforms, system_toolchains):
                     "@platforms//os:{}".format(exec_os),
                     "@platforms//cpu:{}".format(exec_cpu),
                 ],
-                target_settings = system_toolchain["target_settings"],
+                target_settings = target_settings,
                 toolchain = name,
                 toolchain_type = "@rules_qemu//qemu:exec_toolchain_type",
             )
@@ -171,7 +223,7 @@ def declare_system_toolchains(*, exec_platforms, system_toolchains):
                     "@platforms//os:{}".format(exec_os),
                     "@platforms//cpu:{}".format(exec_cpu),
                 ],
-                target_settings = system_toolchain["target_settings"],
+                target_settings = target_settings,
                 toolchain = name,
                 toolchain_type = "@rules_qemu//qemu:target_toolchain_type",
             )

@@ -5,6 +5,7 @@ module(
 
 bazel_dep(name = "bazel_features", version = "1.43.0")
 bazel_dep(name = "bazel_lib", version = "3.2.2")
+bazel_dep(name = "bazel_skylib", version = "1.8.1")
 bazel_dep(name = "hermetic_launcher", version = "0.0.5")
 bazel_dep(name = "package_metadata", version = "0.0.6")
 bazel_dep(name = "platforms", version = "1.0.0")
@@ -27,6 +28,10 @@ use_repo(
     "qemu_system_toolchains",
     "qemu_user_toolchains",
 )
+
+# The default guest registrations are separate from tagged toolchains, which
+# consumers can register at higher priority with the root package wildcard.
+register_toolchains("@qemu_system_toolchains//defaults:all")
 
 register_toolchains(
     "@qemu_system_toolchains//:all",

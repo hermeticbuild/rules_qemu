@@ -1,5 +1,8 @@
 load("@bazel_lib//:bzl_library.bzl", "bzl_library")
+load("//qemu:declare_toolchains.bzl", "declare_system_target")
 load("//qemu/private:qemu_prebuilts.bzl", "qemu_prebuilt_aliases")
+
+declare_system_target()
 
 # Public labels for the prebuilt QEMU binaries, for consumers that drive QEMU
 # from their own test harness or genrule and therefore need a plain
@@ -63,5 +66,7 @@ bzl_library(
     deps = [
         ":qemu_system_toolchain",
         ":qemu_toolchain",
+        "@bazel_skylib//lib:selects",
+        "@bazel_skylib//rules:common_settings",
     ],
 )

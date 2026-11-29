@@ -1,0 +1,5 @@
+load("//qemu:declare_toolchains.bzl", "declare_system_implementations")
+
+package(default_visibility = ["//visibility:public"])
+
+declare_system_implementations(aliases = True)

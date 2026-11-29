@@ -33,7 +33,7 @@ declare_toolchains(
 """
 
 _SYSTEM_TOOLCHAINS_BUILD = """\
-load("@rules_qemu//qemu:declare_toolchains.bzl", "declare_system_toolchains")
+load("@rules_qemu//qemu:declare_toolchains.bzl", "declare_system_implementations", "declare_system_toolchains")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -45,6 +45,8 @@ EXEC_PLATFORMS = [
 SYSTEM_TOOLCHAINS = [
 {system_toolchains}
 ]
+
+declare_system_implementations()
 
 declare_system_toolchains(
     exec_platforms = EXEC_PLATFORMS,

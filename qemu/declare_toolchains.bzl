@@ -114,6 +114,46 @@ def declare_toolchains(*, exec_platforms, target_platforms):
                 toolchain_type = "@rules_qemu//qemu:toolchain_type",
             )
 
+def _declare_system_implementation(name, *, repo_arch, system_target, machine = "", target_arch = "", tags = []):
+    system = SYSTEM_TARGET_TO_QEMU_SYSTEM[system_target]
+    repo_system_target = system_target.replace("-", "_")
+    qemu_data = "@qemu_system_data_prebuilt_linux_{}//:qemu-system-data".format(repo_arch)
+    qemu_system_toolchain(
+        name = name,
+        machine = machine or system.machine,
+        qemu_img = "@qemu_img_prebuilt_linux_{}//:qemu-img".format(repo_arch),
+        qemu_system = "@qemu_system_bin_prebuilt_linux_{}_{}//:{}".format(repo_arch, repo_system_target, system.binary),
+        system_data = qemu_data,
+        system_data_anchor = qemu_data,
+        system_target = system_target,
+        tags = tags,
+        target_arch = target_arch or system.target_arch,
+    )
+
+# buildifier: disable=unnamed-macro
+def declare_system_implementations(*, aliases = False):
+    """Declares unregistered QemuSystemToolchainInfo targets for every supported pair.
+
+    Args:
+        aliases: Re-export the implementations from the generated system toolchain repository.
+    """
+    for (exec_os, exec_cpu), repo_arch in EXEC_PLATFORM_TO_REPO_ARCH.items():
+        for system_target in SYSTEM_TARGET_TO_QEMU_SYSTEM:
+            name = "{}_on_{}_{}".format(system_target.replace("-", "_"), exec_os, exec_cpu)
+            if aliases:
+                native.alias(
+                    name = name,
+                    actual = "@qemu_system_toolchains//:" + name,
+                    tags = ["manual"],
+                )
+            else:
+                _declare_system_implementation(
+                    name,
+                    repo_arch = repo_arch,
+                    system_target = system_target,
+                    tags = ["manual"],
+                )
+
 # buildifier: disable=unnamed-macro
 def declare_system_toolchains(*, exec_platforms, system_toolchains):
     """Declares QEMU system-mode toolchains for exec and target use.
@@ -136,22 +176,13 @@ def declare_system_toolchains(*, exec_platforms, system_toolchains):
         repo_arch = EXEC_PLATFORM_TO_REPO_ARCH[exec_platform]
 
         for system_toolchain in system_toolchains:
-            system_target = system_toolchain["system_target"]
-            qemu_system = SYSTEM_TARGET_TO_QEMU_SYSTEM[system_target]
             name = "qemu_system_{}_on_{}_{}".format(system_toolchain["name"], exec_os, exec_cpu)
-            repo_system_target = system_target.replace("-", "_")
-            machine = system_toolchain["machine"] or qemu_system.machine
-            target_arch = system_toolchain["target_arch"] or qemu_system.target_arch
-
-            qemu_system_toolchain(
-                name = name,
-                machine = machine,
-                qemu_img = "@qemu_img_prebuilt_linux_{}//:qemu-img".format(repo_arch),
-                qemu_system = "@qemu_system_bin_prebuilt_linux_{}_{}//:{}".format(repo_arch, repo_system_target, qemu_system.binary),
-                system_data = "@qemu_system_data_prebuilt_linux_{}//:qemu-system-data".format(repo_arch),
-                system_data_anchor = "@qemu_system_data_prebuilt_linux_{}//:qemu-system-data".format(repo_arch),
-                system_target = system_target,
-                target_arch = target_arch,
+            _declare_system_implementation(
+                name,
+                repo_arch = repo_arch,
+                system_target = system_toolchain["system_target"],
+                machine = system_toolchain["machine"],
+                target_arch = system_toolchain["target_arch"],
             )
 
             native.toolchain(

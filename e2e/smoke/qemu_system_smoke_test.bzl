@@ -1,6 +1,7 @@
 """Smoke test helper for QEMU system-mode toolchains."""
 
 load("@rules_python//python:py_test.bzl", "py_test")
+load("@rules_qemu//qemu:qemu_system_toolchain.bzl", "QemuSystemToolchainInfo")
 
 _QEMU_SYSTEM_TOOLCHAIN_TYPE = Label("@rules_qemu//qemu:exec_toolchain_type")
 
@@ -18,7 +19,15 @@ def _runfiles_path(ctx, file):
     return "{}/{}".format(ctx.workspace_name, file.short_path)
 
 def _qemu_system_qmp_smoke_config_impl(ctx):
-    toolchain = ctx.toolchains[_QEMU_SYSTEM_TOOLCHAIN_TYPE]
+    toolchain = ctx.toolchains[_QEMU_SYSTEM_TOOLCHAIN_TYPE].qemu_system_info
+    if ctx.attr.implementation:
+        direct = ctx.attr.implementation[QemuSystemToolchainInfo]
+        if (toolchain.system_target, direct.system_target) != ("x86_64-softmmu", "aarch64-softmmu"):
+            fail("Expected the registered x86_64 target and direct AArch64 target, got {} and {}".format(
+                toolchain.system_target,
+                direct.system_target,
+            ))
+        toolchain = direct
     config = ctx.actions.declare_file(ctx.label.name + ".json")
     ctx.actions.write(
         output = config,
@@ -50,10 +59,11 @@ def _qemu_system_qmp_smoke_config_impl(ctx):
 
 _qemu_system_qmp_smoke_config = rule(
     implementation = _qemu_system_qmp_smoke_config_impl,
+    attrs = {"implementation": attr.label(providers = [QemuSystemToolchainInfo])},
     toolchains = [_QEMU_SYSTEM_TOOLCHAIN_TYPE],
 )
 
-def _qemu_system_smoke_test(name, *, script, **kwargs):
+def _qemu_system_smoke_test(name, *, script, implementation = None, **kwargs):
     config_name = name + "_config"
     config_kwargs = {}
     if "target_compatible_with" in kwargs:
@@ -62,6 +72,7 @@ def _qemu_system_smoke_test(name, *, script, **kwargs):
 
     _qemu_system_qmp_smoke_config(
         name = config_name,
+        implementation = implementation,
         testonly = True,
         **config_kwargs
     )

@@ -109,6 +109,21 @@ Linux amd64 host.
 
 ## QEMU System Toolchains
 
+### Bind a specific QEMU system implementation
+
+A rule that already knows its execution platform and guest can bind a target
+in `@rules_qemu//qemu/system` directly. The label identifies the softmmu target
+with underscores followed by `_on_linux_x86_64` or `_on_linux_aarch64`.
+For example, `@rules_qemu//qemu/system:aarch64_softmmu_on_linux_x86_64` supplies
+the AArch64 emulator, QEMU image utility, and runtime data for an x86_64 Linux
+worker. Add the module with `bazel_dep` and read
+`ctx.attr.qemu[QemuSystemToolchainInfo]` from a label attribute with
+`providers = [QemuSystemToolchainInfo]`. Load the provider from
+`@rules_qemu//qemu:qemu_system_toolchain.bzl`. Callers choose the label
+matching the platform that will run QEMU.
+
+### Resolve a registered QEMU system toolchain
+
 Rule authors can consume `@rules_qemu//qemu:exec_toolchain_type` to access
 hermetic `qemu-system-*`, `qemu-img`, and `share/qemu` runtime data selected
 for an execution action. Consumers provide their own `config_setting` labels

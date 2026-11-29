@@ -131,9 +131,9 @@ test_suite(
         for name in SMOKE_PLATFORMS
     ] + [
         ":qemu_prebuilt_labels_test",
-        ":qemu_system_direct_aarch64_qmp_smoke_test",
         ":qemu_system_qmp_smoke_test",
         ":qemu_system_riscv64_qmp_smoke_test",
+        ":qemu_system_selected_aarch64_qmp_smoke_test",
         ":qemu_system_x86_boot_smoke_test",
     ],
 )
@@ -147,15 +147,11 @@ qemu_system_qmp_smoke_test(
 )
 
 qemu_system_qmp_smoke_test(
-    name = "qemu_system_direct_aarch64_qmp_smoke_test",
+    name = "qemu_system_selected_aarch64_qmp_smoke_test",
+    system_target = "aarch64-softmmu",
     target_compatible_with = select({
-        ":qemu_system_target_x86_64": ["@platforms//os:linux"],
+        ":qemu_system_target_x86_64": [],
         "//conditions:default": ["@platforms//:incompatible"],
-    }),
-    implementation = select({
-        "@platforms//cpu:x86_64": "@rules_qemu//qemu/system:aarch64_softmmu_on_linux_x86_64",
-        "@platforms//cpu:aarch64": "@rules_qemu//qemu/system:aarch64_softmmu_on_linux_aarch64",
-        "//conditions:default": None,
     }),
 )
 

@@ -33,7 +33,7 @@ declare_toolchains(
 """
 
 _SYSTEM_TOOLCHAINS_BUILD = """\
-load("@rules_qemu//qemu:declare_toolchains.bzl", "declare_system_implementations", "declare_system_toolchains")
+load("@rules_qemu//qemu:declare_toolchains.bzl", "declare_system_toolchains")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -46,12 +46,18 @@ SYSTEM_TOOLCHAINS = [
 {system_toolchains}
 ]
 
-declare_system_implementations()
-
 declare_system_toolchains(
     exec_platforms = EXEC_PLATFORMS,
     system_toolchains = SYSTEM_TOOLCHAINS,
 )
+"""
+
+_SYSTEM_TOOLCHAIN_DEFAULTS_BUILD = """\
+load("@rules_qemu//qemu:declare_toolchains.bzl", "EXEC_PLATFORM_TO_REPO_ARCH", "declare_system_toolchains")
+
+package(default_visibility = ["//visibility:public"])
+
+declare_system_toolchains(exec_platforms = EXEC_PLATFORM_TO_REPO_ARCH)
 """
 
 def _qemu_toolchains_repository_impl(rctx):
@@ -69,7 +75,10 @@ def _qemu_system_toolchains_repository_impl(rctx):
             system_toolchains = rctx.attr.system_toolchains,
         ),
     )
-    return rctx.repo_metadata(reproducible = True)
+    rctx.file("defaults/BUILD.bazel", _SYSTEM_TOOLCHAIN_DEFAULTS_BUILD)
+    if hasattr(rctx, "repo_metadata"):
+        return rctx.repo_metadata(reproducible = True)
+    return None
 
 qemu_system_toolchains_repository = repository_rule(
     implementation = _qemu_system_toolchains_repository_impl,

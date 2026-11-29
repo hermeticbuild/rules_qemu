@@ -115,31 +115,31 @@ Linux amd64 host.
 
 ## QEMU System Toolchains
 
-### Bind a specific QEMU system implementation
-
-A rule that already knows its execution platform and guest can bind a target
-in `@rules_qemu//qemu/system` directly. The label identifies the softmmu target
-with underscores followed by `_on_linux_x86_64` or `_on_linux_aarch64`.
-For example, `@rules_qemu//qemu/system:aarch64_softmmu_on_linux_x86_64` supplies
-the AArch64 emulator, QEMU image utility, and runtime data for an x86_64 Linux
-worker. Add the module with `bazel_dep` and read
-`ctx.attr.qemu[QemuSystemToolchainInfo]` from a label attribute with
-`providers = [QemuSystemToolchainInfo]`. Load the provider from
-`@rules_qemu//qemu:qemu_system_toolchain.bzl`. Callers choose the label
-matching the platform that will run QEMU.
-
-### Resolve a registered QEMU system toolchain
-
 Rule authors can consume `@rules_qemu//qemu:exec_toolchain_type` to access
-hermetic `qemu-system-*`, `qemu-img`, and `share/qemu` runtime data selected
-for an execution action. Consumers provide their own `config_setting` labels
-and declare which QEMU system target those settings select through the module
-extension. This preserves explicit guest selection for tools that run QEMU.
+hermetic `qemu-system-*`, `qemu-img`, and `share/qemu` runtime data for an
+execution action. Use `@rules_qemu//qemu:target_toolchain_type` when the
+target platform selects the machine that will run QEMU.
 
-Each declared system toolchain is also registered as
-`@rules_qemu//qemu:target_toolchain_type`, using the same declared
-`target_settings`. Use that type when a target-side rule needs the selected
-guest toolchain rather than an execution action.
+The module registers standard system toolchains for Linux x86_64 and Linux
+aarch64 workers. Select a guest with `--@rules_qemu//qemu:system_target` using
+the full QEMU target name. This command selects AArch64 for `//:vm_image`.
+
+```console
+bazel build --@rules_qemu//qemu:system_target=aarch64-softmmu //:vm_image
+```
+
+The default value is empty. That leaves guest selection to any registered
+`system_toolchain` tags with matching `target_settings`. With an explicit
+guest, only tags for that guest can match. Matching tags registered by the
+consuming module can supply custom metadata through Bazel's normal toolchain
+precedence.
+
+Setting the guest in `platform.flags` pins it for that platform and takes
+precedence over command-line flags and rule transitions. For per-rule guest
+selection, leave the platform flag unset and use a command-line flag or rule
+transition.
+
+Module extension tags can supply their own selection criteria and metadata.
 
 ```starlark
 # MODULE.bazel
@@ -148,7 +148,7 @@ qemu.system_toolchain(
     system_target = "riscv64-softmmu",
     target_settings = ["//config:qemu_system_riscv64"],
 )
-use_repo(qemu, "qemu_system_toolchains")
+use_repo(qemu, "qemu_prebuilts", "qemu_system_toolchains", "qemu_user_toolchains")
 register_toolchains("@qemu_system_toolchains//:all")
 ```
 
@@ -195,10 +195,6 @@ my_rule = rule(
     toolchains = ["@rules_qemu//qemu:exec_toolchain_type"],
 )
 ```
-
-With this model, each configured rule instance resolves one QEMU system guest.
-Select a different guest by changing the configuration so a different
-`target_settings` label matches.
 
 The corresponding `QemuSystemToolchainInfo` provider is available from
 `@rules_qemu//qemu:qemu_system_toolchain.bzl`. It includes the selected

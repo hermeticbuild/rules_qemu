@@ -26,6 +26,7 @@ alias(
         }},
         no_match_error = "{no_match_error}",
     ),
+    tags = ["manual"],
 )
 """
 

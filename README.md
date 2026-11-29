@@ -236,6 +236,8 @@ the repositories holding the individual prebuilts stay implementation details
 and may be renamed by any release. Building through one of these labels
 downloads only the archive the `select()` resolves to; an unconfigured
 `bazel query` over them still fetches both architectures.
+Wildcard builds skip these aliases, so a source checkout can build on a host
+outside the prebuilt platforms.
 
 The labels resolve without any `use_repo()` line, because `rules_qemu` imports
 the hub repository on its own behalf. Bazel's `use_repo()` consistency check

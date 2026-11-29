@@ -13,6 +13,7 @@ load("//qemu/private:qemu_prebuilts.bzl", "qemu_prebuilt_aliases")
     alias(
         name = prebuilt.name,
         actual = "@qemu_prebuilts//:{}".format(prebuilt.name),
+        tags = ["manual"],
         visibility = ["//visibility:public"],
     )
     for prebuilt in qemu_prebuilt_aliases()

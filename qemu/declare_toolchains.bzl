@@ -192,7 +192,7 @@ def declare_system_toolchains(*, exec_platforms, system_toolchains = None):
             guest_setting = _system_target_setting(system_target)
             if not defaults:
                 guest_setting += "_or_unset"
-            target_settings = system_toolchain["target_settings"] + [Label("//qemu:" + guest_setting)]
+            target_settings = list(system_toolchain["target_settings"]) + [Label("//qemu:" + guest_setting)]
 
             qemu_system_toolchain(
                 name = name,

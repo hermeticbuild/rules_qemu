@@ -11,4 +11,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: buildifier
-        run: bazel run //.github/workflows:buildifier.check
+        run: bazel run --config=bcr --bes_backend= //.github/workflows:buildifier.check

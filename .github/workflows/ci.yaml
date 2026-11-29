@@ -29,19 +29,23 @@ jobs:
       - name: bazel build //...
         env:
           USE_BAZEL_VERSION: ${{ matrix.bazel_version }}
-          BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
+          BUILDBUDDY_API_KEY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.BUILDBUDDY_API_KEY || '' }}
         shell: bash
         run: |
-          REMOTE_HEADER_ARGS=()
+          BAZEL_ARGS=(--config=bcr --bes_backend=)
           if [[ -n "${BUILDBUDDY_API_KEY:-}" ]]; then
-            REMOTE_HEADER_ARGS=(--remote_header="x-buildbuddy-api-key=${BUILDBUDDY_API_KEY}")
+            BAZEL_ARGS=(
+              --config=remote
+              --remote_header="x-buildbuddy-api-key=${BUILDBUDDY_API_KEY}"
+              --bes_header="x-buildbuddy-api-key=${BUILDBUDDY_API_KEY}"
+            )
           fi
 
           bazel \
             --bazelrc="$GITHUB_WORKSPACE/.github/workflows/ci.bazelrc" \
             --bazelrc=.bazelrc \
             build \
-            "${REMOTE_HEADER_ARGS[@]}" \
+            "${BAZEL_ARGS[@]}" \
             //...
   test:
     strategy:
@@ -63,26 +67,30 @@ jobs:
       - name: bazel test //...
         env:
           USE_BAZEL_VERSION: ${{ matrix.bazel_version }}
-          BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
+          BUILDBUDDY_API_KEY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.BUILDBUDDY_API_KEY || '' }}
         working-directory: e2e/smoke
         shell: bash
         run: |
-          REMOTE_HEADER_ARGS=()
+          BAZEL_ARGS=(--config=bcr --bes_backend=)
           if [[ -n "${BUILDBUDDY_API_KEY:-}" ]]; then
-            REMOTE_HEADER_ARGS=(--remote_header="x-buildbuddy-api-key=${BUILDBUDDY_API_KEY}")
+            BAZEL_ARGS=(
+              --config=remote
+              --remote_header="x-buildbuddy-api-key=${BUILDBUDDY_API_KEY}"
+              --bes_header="x-buildbuddy-api-key=${BUILDBUDDY_API_KEY}"
+            )
           fi
 
           bazel \
             --bazelrc="$GITHUB_WORKSPACE/.github/workflows/ci.bazelrc" \
             --bazelrc=.bazelrc \
             test \
-            "${REMOTE_HEADER_ARGS[@]}" \
+            "${BAZEL_ARGS[@]}" \
             //...
           bazel \
             --bazelrc="$GITHUB_WORKSPACE/.github/workflows/ci.bazelrc" \
             --bazelrc=.bazelrc \
             test \
-            "${REMOTE_HEADER_ARGS[@]}" \
+            "${BAZEL_ARGS[@]}" \
             --//:qemu_system_target=riscv64 \
             //:qemu_system_riscv64_qmp_smoke_test
   pre-commit:

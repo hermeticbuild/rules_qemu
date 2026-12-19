@@ -5,6 +5,28 @@ load("@hermetic_launcher//launcher:lib.bzl", "launcher")
 
 _QEMU_TOOLCHAIN_TYPE = Label("//qemu:toolchain_type")
 
+# The runner is a tool for the same execution platform as QEMU. Its target
+# configuration therefore selects the right stub even for a foreign guest.
+def _qemu_runner_impl(ctx):
+    runner = ctx.actions.declare_file(ctx.label.name)
+    path = launcher.to_rlocation_path(runner)
+    launcher.compile_stub(
+        ctx = ctx,
+        embedded_args = [path + ".qemu", path + ".guest"],
+        transformed_args = [0, 1],
+        output_file = runner,
+    )
+    return [DefaultInfo(executable = runner)]
+
+_qemu_runner = rule(
+    implementation = _qemu_runner_impl,
+    executable = True,
+    toolchains = [
+        launcher.finalizer_toolchain_type,
+        launcher.template_toolchain_type,
+    ],
+)
+
 def _qemu_binary_impl(ctx):
     qemu = ctx.toolchains[_QEMU_TOOLCHAIN_TYPE].qemu
     binary = ctx.attr.binary[DefaultInfo]
@@ -14,26 +36,19 @@ def _qemu_binary_impl(ctx):
         fail("qemu_binary requires an executable binary")
 
     executable = ctx.actions.declare_file(ctx.label.name)
-    embedded_args, transformed_args = launcher.args_from_entrypoint(
-        executable_file = qemu,
-    )
-    embedded_args, transformed_args = launcher.append_runfile(
-        file = binary_executable,
-        embedded_args = embedded_args,
-        transformed_args = transformed_args,
-    )
-    launcher.compile_stub(
-        ctx = ctx,
-        embedded_args = embedded_args,
-        transformed_args = transformed_args,
-        output_file = executable,
-        cfg = "exec",
-    )
+    runner = ctx.executable.runner
+    ctx.actions.symlink(output = executable, target_file = runner, is_executable = True)
 
-    runfiles = ctx.runfiles(files = [
-        qemu,
-        binary_executable,
-    ]).merge(binary.default_runfiles)
+    # Bind the runner's arguments here, where the guest toolchain and the
+    # transitioned binary are available. Keep paths unique per wrapper.
+    path = launcher.to_rlocation_path(runner)
+    runfiles = ctx.runfiles(
+        files = [qemu, binary_executable],
+        root_symlinks = {
+            path + ".qemu": qemu,
+            path + ".guest": binary_executable,
+        },
+    ).merge(binary.default_runfiles)
 
     return [
         DefaultInfo(
@@ -51,19 +66,23 @@ _qemu_binary = rule(
             cfg = "target",
             mandatory = True,
         ),
+        "runner": attr.label(executable = True, cfg = "exec", mandatory = True),
     },
     executable = True,
-    toolchains = [
-        _QEMU_TOOLCHAIN_TYPE,
-        "@hermetic_launcher//launcher:finalizer_toolchain_type",
-        "@hermetic_launcher//launcher:template_exec_toolchain_type",
-    ],
+    toolchains = [_QEMU_TOOLCHAIN_TYPE],
 )
 
 def qemu_binary(name, binary, target_platform, testonly = False, **kwargs):
+    _qemu_runner(
+        name = name + "_runner",
+        tags = ["manual"],
+        testonly = testonly,
+    )
+
     _qemu_binary(
         name = name + "_raw",
         binary = binary,
+        runner = name + "_runner",
         tags = ["manual"],
         testonly = testonly,
     )

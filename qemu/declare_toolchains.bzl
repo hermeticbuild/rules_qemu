@@ -16,7 +16,9 @@ TARGET_PLATFORM_TO_QEMU_ARCH = {
     ("linux", "armv7"): "arm",
     ("linux", "i386"): "i386",
     ("linux", "mips64"): "mips64",
-    ("linux", "ppc"): "ppc",
+    # @platforms//cpu:ppc is 64-bit big-endian PowerPC, as in rules_rust's
+    # powerpc64; 32-bit PowerPC is @platforms//cpu:ppc32.
+    ("linux", "ppc"): "ppc64",
     ("linux", "ppc32"): "ppc",
     ("linux", "ppc64le"): "ppc64le",
     ("linux", "riscv32"): "riscv32",

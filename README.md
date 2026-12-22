@@ -26,7 +26,7 @@ Emulated Linux target CPUs:
 - `armv7` (uses `qemu-arm`; set QEMU CPU environment as needed)
 - `i386`
 - `mips64`
-- `ppc`
+- `ppc` (64-bit big-endian; uses `qemu-ppc64`)
 - `ppc32` (uses `qemu-ppc`)
 - `ppc64le`
 - `riscv32`
@@ -217,8 +217,8 @@ label in `@rules_qemu//qemu`:
   `aarch64`, `arm`, `i386`, `mips64`, `ppc`, `ppc64`, `riscv32`, `riscv64`,
   `s390x`, and `x86_64`.
 - `@rules_qemu//qemu:qemu-<target>`, a `qemu-user` executable, for `aarch64`,
-  `arm`, `i386`, `mips64`, `ppc`, `ppc64le`, `riscv32`, `riscv64`, `s390x`, and
-  `x86_64`.
+  `arm`, `i386`, `mips64`, `ppc`, `ppc64`, `ppc64le`, `riscv32`, `riscv64`,
+  `s390x`, and `x86_64`.
 
 ```starlark
 sh_test(

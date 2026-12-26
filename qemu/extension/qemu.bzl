@@ -37,36 +37,40 @@ QEMU_RELEASES = {
 }
 
 QEMU_IMG_RELEASES = {
-    "amd64": "b58c4eb7e8e13a100dba36f4b871cfa7848fdbfece08bad8bbc9ec57cfeaca13",
-    "arm64": "af1709cfbd65fbe94e3e9fc7d8dca9daf2cee63864768aaece41ccf1f1cf9888",
+    "linux_amd64": "b58c4eb7e8e13a100dba36f4b871cfa7848fdbfece08bad8bbc9ec57cfeaca13",
+    "linux_arm64": "af1709cfbd65fbe94e3e9fc7d8dca9daf2cee63864768aaece41ccf1f1cf9888",
+    "macos_arm64": "9d7075438920c60f185435a4733ad34f0fb36000a4c376aaff452841045dc4b8",
 }
 
 QEMU_SYSTEM_DATA_RELEASES = {
-    "amd64": "2525218347b647962bed5d0b37d3093e434b8c83e5fd78de910d43bec6154fff",
-    "arm64": "a5f02a4dfacba6405e3f8982ac22877a02553bec527afaffea3a941208345527",
+    "linux_amd64": "2525218347b647962bed5d0b37d3093e434b8c83e5fd78de910d43bec6154fff",
+    "linux_arm64": "a5f02a4dfacba6405e3f8982ac22877a02553bec527afaffea3a941208345527",
+    "macos_arm64": "1c339324605cc7bb1601402e8cd9fc1be30ce9934cb0124e1b5ac3c3b76be325",
 }
 
 QEMU_SYSTEM_RELEASES = {
-    ("amd64", "aarch64-softmmu"): "47385316ca599ad1cd11b212ee34ba39315231484ddf0aca735ee999509ece4c",
-    ("amd64", "arm-softmmu"): "3ece31b0bc998717fd432ebd5b158554edc691a8b9ea88e4b29729feebcfda08",
-    ("amd64", "i386-softmmu"): "e6bdd05def107dff47ace3ebed0424bb3ed7e00ea78151f957d941fa02206a86",
-    ("amd64", "mips64-softmmu"): "b7c1de2cc8ba1ab0742be4efd3a3b4de66260b2e393618fde31a614219841f84",
-    ("amd64", "ppc-softmmu"): "78af750d8515a460207a767732e1f016904f3e58077336f679a2ee1c87453e17",
-    ("amd64", "ppc64-softmmu"): "08331f7cad461cadb24457281ccb374b5d10824d141df990d894f02d1965da18",
-    ("amd64", "riscv32-softmmu"): "3f8f1872b6ed5b411ebc41c77f1db585407345da4616abfea2d3e305f1260622",
-    ("amd64", "riscv64-softmmu"): "a5a49730412ffa138b9c1703342efa7beb1bee0c57f8e7d249d7c8186b4dfb55",
-    ("amd64", "s390x-softmmu"): "67cc84cd91e594c6402bd7186b578750b36d3c6349f14960cd7f578ae8768c8f",
-    ("amd64", "x86_64-softmmu"): "b84d359893a0a1d565f368adb8290933ef9c99431acd98cff0fc4c9b35de3d22",
-    ("arm64", "aarch64-softmmu"): "24a231d21b4b580fb939f9689d254a5414433b23fa0cd4e64e90ce67fdb47e2c",
-    ("arm64", "arm-softmmu"): "e23de8f0ea440e5f98121dfe9725f7733feda27e8f7739ed50977b34bdea3f14",
-    ("arm64", "i386-softmmu"): "c9466af203c9696278065591ca565294fb2a87b3d04e85161dea0bf778339e8e",
-    ("arm64", "mips64-softmmu"): "77275e8ca8c45b49cb6ad4bfac1beb103620fb43a26077cbc07d5ad46017eecb",
-    ("arm64", "ppc-softmmu"): "d263c3cbebd0e05e94259dbbb36f6bbba14e736c64566d1da22ac06cd8668a4f",
-    ("arm64", "ppc64-softmmu"): "add0986c9a8af4d962b11281dfeb60b6c15c3c47a258187324c24ae3e277bb54",
-    ("arm64", "riscv32-softmmu"): "ed6410c0abe7283e983abbd8659a3b12886a9d555f68ce15ec3839f1179ffd1f",
-    ("arm64", "riscv64-softmmu"): "a666e381eaea1b84f88de615e683f169f065fe1eeced413c21078811aeb3244c",
-    ("arm64", "s390x-softmmu"): "2f9b547aab4c0e6b935c826e66d20d0191728b47869e5a14835af0e90bf66484",
-    ("arm64", "x86_64-softmmu"): "38996b463c6bd1c12c0c80c6fe47192c33a4c6cb88e7b97e1e4f67ecd41395f1",
+    ("linux_amd64", "aarch64-softmmu"): "47385316ca599ad1cd11b212ee34ba39315231484ddf0aca735ee999509ece4c",
+    ("linux_amd64", "arm-softmmu"): "3ece31b0bc998717fd432ebd5b158554edc691a8b9ea88e4b29729feebcfda08",
+    ("linux_amd64", "i386-softmmu"): "e6bdd05def107dff47ace3ebed0424bb3ed7e00ea78151f957d941fa02206a86",
+    ("linux_amd64", "mips64-softmmu"): "b7c1de2cc8ba1ab0742be4efd3a3b4de66260b2e393618fde31a614219841f84",
+    ("linux_amd64", "ppc-softmmu"): "78af750d8515a460207a767732e1f016904f3e58077336f679a2ee1c87453e17",
+    ("linux_amd64", "ppc64-softmmu"): "08331f7cad461cadb24457281ccb374b5d10824d141df990d894f02d1965da18",
+    ("linux_amd64", "riscv32-softmmu"): "3f8f1872b6ed5b411ebc41c77f1db585407345da4616abfea2d3e305f1260622",
+    ("linux_amd64", "riscv64-softmmu"): "a5a49730412ffa138b9c1703342efa7beb1bee0c57f8e7d249d7c8186b4dfb55",
+    ("linux_amd64", "s390x-softmmu"): "67cc84cd91e594c6402bd7186b578750b36d3c6349f14960cd7f578ae8768c8f",
+    ("linux_amd64", "x86_64-softmmu"): "b84d359893a0a1d565f368adb8290933ef9c99431acd98cff0fc4c9b35de3d22",
+    ("linux_arm64", "aarch64-softmmu"): "24a231d21b4b580fb939f9689d254a5414433b23fa0cd4e64e90ce67fdb47e2c",
+    ("linux_arm64", "arm-softmmu"): "e23de8f0ea440e5f98121dfe9725f7733feda27e8f7739ed50977b34bdea3f14",
+    ("linux_arm64", "i386-softmmu"): "c9466af203c9696278065591ca565294fb2a87b3d04e85161dea0bf778339e8e",
+    ("linux_arm64", "mips64-softmmu"): "77275e8ca8c45b49cb6ad4bfac1beb103620fb43a26077cbc07d5ad46017eecb",
+    ("linux_arm64", "ppc-softmmu"): "d263c3cbebd0e05e94259dbbb36f6bbba14e736c64566d1da22ac06cd8668a4f",
+    ("linux_arm64", "ppc64-softmmu"): "add0986c9a8af4d962b11281dfeb60b6c15c3c47a258187324c24ae3e277bb54",
+    ("linux_arm64", "riscv32-softmmu"): "ed6410c0abe7283e983abbd8659a3b12886a9d555f68ce15ec3839f1179ffd1f",
+    ("linux_arm64", "riscv64-softmmu"): "a666e381eaea1b84f88de615e683f169f065fe1eeced413c21078811aeb3244c",
+    ("linux_arm64", "s390x-softmmu"): "2f9b547aab4c0e6b935c826e66d20d0191728b47869e5a14835af0e90bf66484",
+    ("linux_arm64", "x86_64-softmmu"): "38996b463c6bd1c12c0c80c6fe47192c33a4c6cb88e7b97e1e4f67ecd41395f1",
+    ("macos_arm64", "aarch64-softmmu"): "d4bbca7aeda619f7796e0f2c98922012a5c88eb076e8bb9fab688f3dfc56cbcd",
+    ("macos_arm64", "arm-softmmu"): "c5b4ef0977e36d2907df82fa46602d30fc23845a8d77a55282efbc3170d5e60d",
 }
 
 _QEMU_BINARY_BUILD = """\
@@ -154,6 +158,15 @@ def _system_toolchain_entries(module_ctx):
 
     return "\n".join(entries)
 
+def _prebuilt_repository(module_ctx):
+    """Returns the GitHub repository hosting the QEMU prebuilt release assets."""
+
+    repository = QEMU_PREBUILT_REPOSITORY
+    for module in module_ctx.modules:
+        for tag in module.tags.prebuilt_repository:
+            repository = tag.repository
+    return repository
+
 def _check_prebuilt_aliases(declared_prebuilts):
     """Fails if a public prebuilt alias points at a repository that is not declared.
 
@@ -174,6 +187,7 @@ def _qemu_impl(module_ctx):
     """Implementation of the QEMU prebuilt module extension."""
 
     declared_prebuilts = {}
+    prebuilt_repository = _prebuilt_repository(module_ctx)
 
     for (exec_arch, qemu_arch), sha256 in QEMU_RELEASES.items():
         platform = "linux-{}-{}".format(exec_arch, qemu_arch)
@@ -190,54 +204,54 @@ def _qemu_impl(module_ctx):
             urls = ["https://github.com/{repository}/releases/download/{release}/qemu-user-{platform}-{version}.tar.zst".format(
                 platform = platform,
                 release = QEMU_PREBUILT_RELEASE,
-                repository = QEMU_PREBUILT_REPOSITORY,
+                repository = prebuilt_repository,
                 version = QEMU_PREBUILT_ARTIFACT_VERSION,
             )],
         )
 
-    for exec_arch, sha256 in QEMU_IMG_RELEASES.items():
-        name = "qemu_img_prebuilt_linux_{}".format(exec_arch)
+    for exec_prebuilt_arch, sha256 in QEMU_IMG_RELEASES.items():
+        name = "qemu_img_prebuilt_{}".format(exec_prebuilt_arch)
         declared_prebuilts[name] = None
         http_archive(
             name = name,
             build_file_content = _QEMU_IMG_BUILD,
             sha256 = sha256,
-            urls = ["https://github.com/{repository}/releases/download/{release}/qemu-img-linux-{exec_arch}-{version}.tar.zst".format(
-                exec_arch = exec_arch,
+            urls = ["https://github.com/{repository}/releases/download/{release}/qemu-img-{platform}-{version}.tar.zst".format(
+                platform = exec_prebuilt_arch.replace("_", "-"),
                 release = QEMU_PREBUILT_RELEASE,
-                repository = QEMU_PREBUILT_REPOSITORY,
+                repository = prebuilt_repository,
                 version = QEMU_PREBUILT_ARTIFACT_VERSION,
             )],
         )
 
-    for exec_arch, sha256 in QEMU_SYSTEM_DATA_RELEASES.items():
-        name = "qemu_system_data_prebuilt_linux_{}".format(exec_arch)
+    for exec_prebuilt_arch, sha256 in QEMU_SYSTEM_DATA_RELEASES.items():
+        name = "qemu_system_data_prebuilt_{}".format(exec_prebuilt_arch)
         declared_prebuilts[name] = None
         http_archive(
             name = name,
             build_file_content = _QEMU_SYSTEM_DATA_BUILD,
             sha256 = sha256,
-            urls = ["https://github.com/{repository}/releases/download/{release}/qemu-system-data-linux-{exec_arch}-{version}.tar.zst".format(
-                exec_arch = exec_arch,
+            urls = ["https://github.com/{repository}/releases/download/{release}/qemu-system-data-{platform}-{version}.tar.zst".format(
+                platform = exec_prebuilt_arch.replace("_", "-"),
                 release = QEMU_PREBUILT_RELEASE,
-                repository = QEMU_PREBUILT_REPOSITORY,
+                repository = prebuilt_repository,
                 version = QEMU_PREBUILT_ARTIFACT_VERSION,
             )],
         )
 
-    for (exec_arch, system_target), sha256 in QEMU_SYSTEM_RELEASES.items():
+    for (exec_prebuilt_arch, system_target), sha256 in QEMU_SYSTEM_RELEASES.items():
         binary = "qemu-system-{}".format(system_target[:-len("-softmmu")])
         repo_system_target = system_target.replace("-", "_")
-        name = "qemu_system_bin_prebuilt_linux_{}_{}".format(exec_arch, repo_system_target)
+        name = "qemu_system_bin_prebuilt_{}_{}".format(exec_prebuilt_arch, repo_system_target)
         declared_prebuilts[name] = None
         http_archive(
             name = name,
             build_file_content = _QEMU_SYSTEM_BINARY_BUILD.format(binary = binary),
             sha256 = sha256,
-            urls = ["https://github.com/{repository}/releases/download/{release}/qemu-system-bin-linux-{exec_arch}-{system_target}-{version}.tar.zst".format(
-                exec_arch = exec_arch,
+            urls = ["https://github.com/{repository}/releases/download/{release}/qemu-system-bin-{platform}-{system_target}-{version}.tar.zst".format(
+                platform = exec_prebuilt_arch.replace("_", "-"),
                 release = QEMU_PREBUILT_RELEASE,
-                repository = QEMU_PREBUILT_REPOSITORY,
+                repository = prebuilt_repository,
                 system_target = system_target,
                 version = QEMU_PREBUILT_ARTIFACT_VERSION,
             )],
@@ -290,10 +304,21 @@ _SYSTEM_TOOLCHAIN_TAG = tag_class(
     doc = "Declares a QEMU system toolchain selected by user-owned target_settings.",
 )
 
+_PREBUILT_REPOSITORY_TAG = tag_class(
+    attrs = {
+        "repository": attr.string(
+            mandatory = True,
+            doc = "GitHub repository (owner/name) hosting the QEMU prebuilt release assets. Defaults to hermeticbuild/qemu-prebuilt.",
+        ),
+    },
+    doc = "Overrides the GitHub repository used to download QEMU prebuilt artifacts.",
+)
+
 qemu = module_extension(
     implementation = _qemu_impl,
-    doc = "Extension for downloading static Linux QEMU prebuilts.",
+    doc = "Extension for downloading static QEMU prebuilts.",
     tag_classes = {
+        "prebuilt_repository": _PREBUILT_REPOSITORY_TAG,
         "system_toolchain": _SYSTEM_TOOLCHAIN_TAG,
     },
 )

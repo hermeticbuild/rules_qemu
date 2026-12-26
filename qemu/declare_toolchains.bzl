@@ -8,6 +8,13 @@ load("//qemu:qemu_toolchain.bzl", "qemu_toolchain")
 EXEC_PLATFORM_TO_REPO_ARCH = {
     ("linux", "x86_64"): "amd64",
     ("linux", "aarch64"): "arm64",
+    ("macos", "aarch64"): "arm64",
+}
+
+EXEC_PLATFORM_TO_PREBUILT_OS = {
+    ("linux", "x86_64"): "linux",
+    ("linux", "aarch64"): "linux",
+    ("macos", "aarch64"): "macos",
 }
 
 TARGET_PLATFORM_TO_QEMU_ARCH = {
@@ -81,6 +88,20 @@ SYSTEM_TARGET_TO_QEMU_SYSTEM = {
     ),
 }
 
+# System targets that have prebuilt binaries published for each execution
+# platform. Linux publishes every target; macOS arm64 publishes only the
+# targets built by qemu-prebuilt's macOS workflow.
+DEFAULT_SYSTEM_TARGETS = sorted(SYSTEM_TARGET_TO_QEMU_SYSTEM.keys())
+
+EXEC_PLATFORM_TO_SYSTEM_TARGETS = {
+    ("linux", "x86_64"): DEFAULT_SYSTEM_TARGETS,
+    ("linux", "aarch64"): DEFAULT_SYSTEM_TARGETS,
+    ("macos", "aarch64"): [
+        "aarch64-softmmu",
+        "arm-softmmu",
+    ],
+}
+
 _SYSTEM_TARGET_FLAG = Label("//qemu:system_target")
 _UNSET_SYSTEM_TARGET = "_system_target_unset"
 
@@ -127,6 +148,10 @@ def declare_toolchains(*, exec_platforms, target_platforms):
     for exec_platform in exec_platforms:
         exec_os, exec_cpu = exec_platform
         repo_arch = EXEC_PLATFORM_TO_REPO_ARCH[exec_platform]
+
+        prebuilt_os = EXEC_PLATFORM_TO_PREBUILT_OS[exec_platform]
+        if prebuilt_os != "linux":
+            continue
 
         for target_platform in target_platforms:
             target_os, target_cpu = target_platform
@@ -183,9 +208,12 @@ def declare_system_toolchains(*, exec_platforms, system_toolchains = None):
     for exec_platform in exec_platforms:
         exec_os, exec_cpu = exec_platform
         repo_arch = EXEC_PLATFORM_TO_REPO_ARCH[exec_platform]
+        prebuilt_os = EXEC_PLATFORM_TO_PREBUILT_OS[exec_platform]
 
         for system_toolchain in system_toolchains:
             system_target = system_toolchain["system_target"]
+            if system_target not in EXEC_PLATFORM_TO_SYSTEM_TARGETS[exec_platform]:
+                continue
             qemu_system = SYSTEM_TARGET_TO_QEMU_SYSTEM[system_target]
             name = "qemu_system_{}_on_{}_{}".format(system_toolchain["name"], exec_os, exec_cpu)
             repo_system_target = system_target.replace("-", "_")
@@ -199,10 +227,10 @@ def declare_system_toolchains(*, exec_platforms, system_toolchains = None):
             qemu_system_toolchain(
                 name = name,
                 machine = machine,
-                qemu_img = "@qemu_img_prebuilt_linux_{}//:qemu-img".format(repo_arch),
-                qemu_system = "@qemu_system_bin_prebuilt_linux_{}_{}//:{}".format(repo_arch, repo_system_target, qemu_system.binary),
-                system_data = "@qemu_system_data_prebuilt_linux_{}//:qemu-system-data".format(repo_arch),
-                system_data_anchor = "@qemu_system_data_prebuilt_linux_{}//:qemu-system-data".format(repo_arch),
+                qemu_img = "@qemu_img_prebuilt_{}_{}//:qemu-img".format(prebuilt_os, repo_arch),
+                qemu_system = "@qemu_system_bin_prebuilt_{}_{}_{}//:{}".format(prebuilt_os, repo_arch, repo_system_target, qemu_system.binary),
+                system_data = "@qemu_system_data_prebuilt_{}_{}//:qemu-system-data".format(prebuilt_os, repo_arch),
+                system_data_anchor = "@qemu_system_data_prebuilt_{}_{}//:qemu-system-data".format(prebuilt_os, repo_arch),
                 system_target = system_target,
                 tags = ["manual"] if defaults else [],
                 target_arch = target_arch,

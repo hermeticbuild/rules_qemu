@@ -32,7 +32,7 @@ alias(
 
 _NO_MATCH_ERROR = (
     "@qemu_prebuilts//:{name} resolves the QEMU prebuilt for the current " +
-    "target platform, which must be Linux x86_64 or Linux aarch64. " +
+    "target platform, which must be Linux x86_64, Linux aarch64, or macOS arm64. " +
     "Cross-compiling consumers should use the rules_qemu toolchains instead."
 )
 
@@ -54,10 +54,11 @@ def _prebuilts_build_file():
             branches = "\n".join([
                 '            ":{}": "@{}//:{}",'.format(
                     exec_platform.config_setting,
-                    alias.repos[exec_platform.exec_arch],
+                    alias.repos[exec_platform.config_setting],
                     alias.name,
                 )
                 for exec_platform in exec_platforms
+                if exec_platform.config_setting in alias.repos
             ]),
             name = alias.name,
             no_match_error = _NO_MATCH_ERROR.format(name = alias.name),

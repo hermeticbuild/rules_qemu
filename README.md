@@ -18,6 +18,7 @@ Host execution platforms:
 
 - Linux amd64 (`@platforms//os:linux`, `@platforms//cpu:x86_64`)
 - Linux arm64 (`@platforms//os:linux`, `@platforms//cpu:aarch64`)
+- macOS arm64 (`@platforms//os:macos`, `@platforms//cpu:aarch64`)
 
 Emulated Linux target CPUs:
 
@@ -39,11 +40,11 @@ Current limitations:
 
 - Linux `qemu-user` toolchains are registered and exposed through
   `qemu_binary`.
-- Linux `qemu-system` and `qemu-img` toolchains are registered and exposed
-  through providers for rule authors. There is no public VM-launching rule yet;
-  harnesses that drive QEMU themselves can depend on the prebuilts directly
-  through the labels described in
-  [Prebuilt Binary Labels](#prebuilt-binary-labels).
+- `qemu-system` and `qemu-img` toolchains are registered and exposed through
+  providers for rule authors on Linux amd64, Linux arm64, and macOS arm64.
+  There is no public VM-launching rule yet; harnesses that drive QEMU
+  themselves can depend on the prebuilts directly through the labels described
+  in [Prebuilt Binary Labels](#prebuilt-binary-labels).
 - The default module extension currently downloads QEMU `11.0.0` prebuilts
   from qemu-prebuilt release/artifact version `11.0.0.1`.
 
@@ -120,8 +121,10 @@ hermetic `qemu-system-*`, `qemu-img`, and `share/qemu` runtime data for an
 execution action. Use `@rules_qemu//qemu:target_toolchain_type` when the
 target platform selects the machine that will run QEMU.
 
-The module registers standard system toolchains for Linux x86_64 and Linux
-aarch64 workers. Select a guest with `--@rules_qemu//qemu:system_target` using
+The module registers standard system toolchains for Linux x86_64, Linux
+aarch64, and macOS arm64 workers. macOS arm64 currently has `qemu-system`
+prebuilts for `aarch64-softmmu` and `arm-softmmu`. Select a guest with
+`--@rules_qemu//qemu:system_target` using
 the full QEMU target name. This command selects AArch64 for `//:vm_image`.
 
 ```console
@@ -215,7 +218,8 @@ label in `@rules_qemu//qemu`:
   directory.
 - `@rules_qemu//qemu:qemu-system-<target>`, a `qemu-system-*` executable, for
   `aarch64`, `arm`, `i386`, `mips64`, `ppc`, `ppc64`, `riscv32`, `riscv64`,
-  `s390x`, and `x86_64`.
+  `s390x`, and `x86_64` on Linux hosts; macOS arm64 hosts currently provide
+  `aarch64` and `arm`.
 - `@rules_qemu//qemu:qemu-<target>`, a `qemu-user` executable, for `aarch64`,
   `arm`, `i386`, `mips64`, `ppc`, `ppc64`, `ppc64le`, `riscv32`, `riscv64`,
   `s390x`, and `x86_64`.
@@ -261,8 +265,8 @@ extension reports, so keep `qemu_prebuilts` in your `use_repo()` call (or run
 A `select()` inside an `alias` is evaluated in the _target_ configuration of
 whatever depends on it, while the QEMU toolchains select their prebuilts by
 _execution_ platform. These labels are therefore intended for the common case
-where the same Linux host both builds and runs QEMU, so that the execution and
-target platform agree.
+where the same host (Linux amd64, Linux arm64, or macOS arm64) both builds and
+runs QEMU, so that the execution and target platform agree.
 
 If a target that depends on one of these labels is configured for a different
 target platform, the `select()` follows that platform rather than the executor:

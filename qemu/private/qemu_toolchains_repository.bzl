@@ -8,6 +8,7 @@ package(default_visibility = ["//visibility:public"])
 EXEC_PLATFORMS = [
     ("linux", "x86_64"),
     ("linux", "aarch64"),
+    ("macos", "aarch64"),
 ]
 
 TARGET_PLATFORMS = [
@@ -40,6 +41,7 @@ package(default_visibility = ["//visibility:public"])
 EXEC_PLATFORMS = [
     ("linux", "x86_64"),
     ("linux", "aarch64"),
+    ("macos", "aarch64"),
 ]
 
 SYSTEM_TOOLCHAINS = [
